@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>KZ어 번역기 · 미식 언어 해독소 (kzmiddle 3년 전수조사)</title>
+  <meta name="description" content="네이버 블로그 kzmiddle 최근 3년 612편 전수조사 기반 — 내 말을 KZ어로 번역하고, KZ어를 직설 한국어로 해독하는 미식 언어 서비스" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">KZ</div>
+        <div>
+          <h1>KZ어 번역기 <span class="brand-sub">&amp; 미식 해독소</span></h1>
+          <p class="brand-meta" id="corpusMeta">2023.12 ~ 2026.12 · 612편 · 246개 업장 · 8,820피스 전수 분석</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="aiSettingsBtn" class="btn-ghost" title="선택적 Gemini AI 초정밀 번역 설정">
+          <span class="dot" id="aiDot"></span>
+          <span id="aiStatusLabel">기본 코퍼스 엔진</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="to-kz" role="tab">✨ 내 말 → KZ어</button>
+      <button class="tab" data-tab="from-kz" role="tab">🔍 KZ어 → 직설 해독</button>
+      <button class="tab" data-tab="dict" role="tab">📖 KZ어 사전</button>
+      <button class="tab" data-tab="rank" role="tab">🏆 3년 맛집 순위</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- TAB 1: PLAIN KOREAN -> KZ -->
+      <section id="tab-to-kz" class="panel active">
+        <div class="panel-header">
+          <h2>내 말을 <span class="gold">KZ어</span>로 번역하기</h2>
+          <p>일상적인 음식 후기나 솔직한 감상을 입력하면, 3년 치 kzmiddle 문체(식감 의태어 · 함미 · 영단어 · 블로그 예의 필터)로 즉시 변환합니다.</p>
+        </div>
+
+        <div class="chips-wrap" id="toKzExamples"></div>
+
+        <div class="card input-card">
+          <textarea id="plainInput" rows="4" placeholder="예: 전복이 부드럽고 쫄깃하고 내장 소스가 고소해서 진짜 맛있었다. 근데 좀 비싸서 가성비는 애매했음."></textarea>
+
+          <div class="controls-grid">
+            <div class="control-group">
+              <label for="moodSelect">만족도 / 별점 프리셋</label>
+              <select id="moodSelect">
+                <option value="auto">🤖 자동 감지 (문장 감정 분석)</option>
+                <option value="god">🔥 4.8 신계 극찬 (황홀·미쳤·극상·압권)</option>
+                <option value="good">✨ 4.6 기본 호평 (야들·촉촉·함미·예술)</option>
+                <option value="mid">😐 4.4 평타 / 미묘 (다소·살짝·아쉬움)</option>
+                <option value="filter">⚠️ 4.0~4.2 블로그 예의 필터 (돌려까기)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="intensitySelect">KZ 문체 농도</label>
+              <select id="intensitySelect">
+                <option value="1">라이트 (1x · 담백한 KZ)</option>
+                <option value="2" selected>오리지널 KZ (2x · 표준 문체)</option>
+                <option value="3">극한 미식가 (3x · 한자+영단어 풀장착)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="formatSelect">출력 형식</label>
+              <select id="formatSelect">
+                <option value="piece">한 줄 피스 평 (코스/단품)</option>
+                <option value="blog" selected>풀 블로그 포스팅 (별점+맺음말 포함)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="blog-meta-row" id="blogMetaRow">
+            <input type="text" id="restNameInput" placeholder="식당명 (선택 · 예: 스시고킨)" />
+            <input type="text" id="dishNameInput" placeholder="요리/피스명 (선택 · 예: 찐 전복)" />
+            <input type="text" id="priceInput" placeholder="가격대 (선택 · 예: 280,000 KRW)" />
+          </div>
+
+          <div class="action-row">
+            <button id="translateBtn" class="btn-primary">✨ KZ어로 번역하기</button>
+            <button id="rerollBtn" class="btn-secondary">🎲 다른 표현(리롤)</button>
+            <button id="clearPlainBtn" class="btn-ghost">지우기</button>
+          </div>
+        </div>
+
+        <div class="card output-card" id="kzOutputCard">
+          <div class="output-toolbar">
+            <div class="output-badges" id="kzOutputBadges">
+              <span class="badge gold-badge">KZ 번역 결과</span>
+            </div>
+            <button id="copyKzBtn" class="btn-small">📋 복사</button>
+          </div>
+          <div id="kzOutputBody" class="kz-blog-preview">
+            <p class="placeholder-text">위 입력창에 아무 음식 감상이나 적어보세요. 바로 KZ어로 번역해 드립니다.</p>
+          </div>
+        </div>
+
+        <div class="card ref-card" id="similarCorpusCard" style="display:none;">
+          <div class="ref-title">📚 실제 KZ 블로그 유사 원문 레퍼런스</div>
+          <div id="similarCorpusList" class="ref-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: KZ -> PLAIN KOREAN DECODER -->
+      <section id="tab-from-kz" class="panel">
+        <div class="panel-header">
+          <h2><span class="gold">KZ어</span> → 직설 한국어 해독기</h2>
+          <p>KZ 블로그 리뷰 문장을 붙여넣으면 공치사(`야들·촉촉·좋다`)를 걷어내고 진짜 극찬인지, 블로그 예의 필터(돌려까기)인지 즉시 판독합니다.</p>
+        </div>
+
+        <div class="chips-wrap" id="fromKzExamples"></div>
+
+        <div class="card input-card">
+          <textarea id="kzInput" rows="5" placeholder="KZ 블로그 본문이나 피스 묘사를 붙여넣어 보세요..."></textarea>
+          <div class="action-row">
+            <button id="decodeBtn" class="btn-primary">🔍 진짜 속뜻 해독하기</button>
+            <button id="clearKzBtn" class="btn-ghost">지우기</button>
+          </div>
+        </div>
+
+        <div id="decodeResultArea" style="display:none;">
+          <div class="thermometer-card card">
+            <div class="thermo-top">
+              <div>
+                <div class="thermo-label">KZ 진심 판독 결과</div>
+                <div class="thermo-verdict" id="decodeVerdict">-</div>
+              </div>
+              <div class="thermo-score-box">
+                <div class="thermo-score-label">추정 실전 별점</div>
+                <div class="thermo-score" id="decodeEstScore">-</div>
+              </div>
+            </div>
+            <div class="thermo-bar-bg">
+              <div class="thermo-bar-fill" id="decodeBar"></div>
+            </div>
+            <p class="thermo-plain" id="decodePlainSummary"></p>
+            <div class="thermo-closing-note" id="decodeClosingNote"></div>
+          </div>
+
+          <div class="card">
+            <div class="ref-title">🎨 어휘별 시그널 분석 (인라인 하이라이트)</div>
+            <div class="legend-row">
+              <span class="pill p-l5">🔥 L5 진짜 극찬</span>
+              <span class="pill p-l4">✨ L4 확실한 호평</span>
+              <span class="pill p-rev">🟣 반전 긍정 식감</span>
+              <span class="pill p-l3">😐 L3 공치사(주의)</span>
+              <span class="pill p-l2">⚠️ L2 블로그 필터</span>
+              <span class="pill p-l1">❌ L1 직설 혹평</span>
+            </div>
+            <div id="decodeHighlighted" class="highlighted-text"></div>
+            <div id="decodeTokenList" class="token-breakdown"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: KZ DICTIONARY -->
+      <section id="tab-dict" class="panel">
+        <div class="panel-header">
+          <h2>KZ어 번역 대사전 <span class="count-pill" id="dictCount">137어</span></h2>
+          <p>585건 정량 평점 코퍼스(평균 `4.457`) 기준 어휘별 실제 평균 별점과 편차(Lift)를 정리했습니다.</p>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="dictSearch" placeholder="단어 또는 뜻 검색 (예: 함미, 물컹, 무난, buttery...)" />
+          <div class="pill-filters" id="dictTierFilters">
+            <button class="filter-pill active" data-tier="ALL">전체</button>
+            <button class="filter-pill" data-tier="L5 극찬">🔥 L5 극찬</button>
+            <button class="filter-pill" data-tier="L4 호평">✨ L4 호평</button>
+            <button class="filter-pill" data-tier="반전 식감">🟣 반전 식감</button>
+            <button class="filter-pill" data-tier="L3 공치사">😐 L3 공치사</button>
+            <button class="filter-pill" data-tier="L2 돌려까기">⚠️ L2 돌려까기</button>
+            <button class="filter-pill" data-tier="L1 혹평">❌ L1 혹평</button>
+            <button class="filter-pill" data-tier="영단어">🔤 영단어</button>
+          </div>
+        </div>
+
+        <div id="dictGrid" class="dict-grid"></div>
+      </section>
+
+      <!-- TAB 4: 3-YEAR RANKINGS & HALL OF FAME -->
+      <section id="tab-rank" class="panel">
+        <div class="panel-header">
+          <h2>3년 전수조사 <span class="gold">진짜 맛집 순위</span></h2>
+          <p>별점 인플레이션 캘리브레이션 + 재방문 신뢰도 + KZ어 진정성을 결합한 246개 업장 전수 랭킹</p>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab active" data-sub="restaurants">🏆 전체 맛집 (246)</button>
+          <button class="subtab" data-sub="pieces">🍣 인생 피스 TOP 35</button>
+          <button class="subtab" data-sub="filter">⚠️ 블로그 필터 주의 (25)</button>
+        </div>
+
+        <div id="sub-restaurants" class="subpanel active">
+          <div class="filter-bar">
+            <input type="text" id="rankSearch" placeholder="식당명, 지역, 장르 검색 (예: 스시인, 모수, 도쿄...)" />
+            <div class="rank-selects">
+              <select id="rankCountry">
+                <option value="ALL">전체 국가 (246)</option>
+                <option value="KR" selected>🇰🇷 국내 한국 (125)</option>
+                <option value="JP">🇯🇵 해외 일본 (121)</option>
+              </select>
+              <select id="rankGenre">
+                <option value="ALL">전체 장르</option>
+              </select>
+              <select id="rankSort">
+                <option value="tqi">종합 진짜맛집 순(TQI)</option>
+                <option value="avg">평균 별점 순</option>
+                <option value="visits">최다 방문 순(3년)</option>
+                <option value="maxVisit">누적 최다 방문 순</option>
+              </select>
+            </div>
+          </div>
+          <div id="rankList" class="rank-list"></div>
+        </div>
+
+        <div id="sub-pieces" class="subpanel">
+          <div id="piecesList" class="pieces-list"></div>
+        </div>
+
+        <div id="sub-filter" class="subpanel">
+          <div id="disList" class="dis-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Based on 3-year exhaustive analysis of <strong>blog.naver.com/kzmiddle</strong> (2023.12 ~ 2026.12 · 612 reviews · 8,820 pieces)</p>
+    </footer>
+  </div>
+
+  <!-- Optional BYOK Gemini AI Settings Modal -->
+  <div id="aiModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙️ 선택적 Gemini AI 초정밀 번역 (BYOK)</h3>
+        <button id="closeAiModal" class="btn-ghost">✕</button>
+      </div>
+      <p class="modal-desc">
+        기본 탑재된 <strong>KZ 코퍼스 엔진</strong>은 API 키 없이 100% 즉시 작동합니다.<br />
+        더 자유로운 문학적 리라이팅을 원할 경우 본인의 Gemini API 키를 입력할 수 있으며, 키는 <strong>오직 현재 브라우저(localStorage)</strong>에만 저장됩니다.
+      </p>
+      <label class="modal-label" for="geminiKeyInput">Gemini API Key (선택)</label>
+      <input type="password" id="geminiKeyInput" placeholder="AIza..." />
+      <div class="modal-actions">
+        <button id="saveAiKeyBtn" class="btn-primary">저장 및 AI 모드 켜기</button>
+        <button id="clearAiKeyBtn" class="btn-secondary">키 삭제 (기본 엔진 사용)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
