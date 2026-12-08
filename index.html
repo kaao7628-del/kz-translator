@@ -188,8 +188,8 @@
       <!-- TAB 4: 3-YEAR RANKINGS & HALL OF FAME -->
       <section id="tab-rank" class="panel">
         <div class="panel-header">
-          <h2>3년 전수조사 <span class="gold">진짜 맛집 순위</span></h2>
-          <p>별점 인플레이션 캘리브레이션 + 재방문 신뢰도 + KZ어 진정성을 결합한 246개 업장 전수 랭킹</p>
+          <h2>3년 전수조사 <span class="gold">진짜 맛집 순위</span> <span class="count-pill">TQI v2</span></h2>
+          <p>재방문 관성 가산점 0% · 경험적 베이지안 별점(k=0.25) + KZ어 극찬/필터 진정성만 반영한 순수 미식 랭킹 (단골 빈도는 별도 배지 분리)</p>
         </div>
 
         <div class="subtabs">
@@ -211,9 +211,10 @@
                 <option value="ALL">전체 장르</option>
               </select>
               <select id="rankSort">
-                <option value="tqi">종합 진짜맛집 순(TQI)</option>
-                <option value="avg">평균 별점 순</option>
-                <option value="visits">최다 방문 순(3년)</option>
+                <option value="tqi">순수 미식 종합 순 (TQI v2)</option>
+                <option value="bayes">베이지안 별점 순</option>
+                <option value="avg">실평균 별점 순</option>
+                <option value="visits">단골·모임 참고 순 (3년 방문)</option>
                 <option value="maxVisit">누적 최다 방문 순</option>
               </select>
             </div>

@@ -690,9 +690,10 @@ ${rawText}`;
       return true;
     });
 
-    if (sortBy === "avg") list.sort((a, b) => b.avg - a.avg || b.visits3yr - a.visits3yr);
-    else if (sortBy === "visits") list.sort((a, b) => b.visits3yr - a.visits3yr || b.avg - a.avg);
-    else if (sortBy === "maxVisit") list.sort((a, b) => b.maxVisit - a.maxVisit || b.avg - a.avg);
+    if (sortBy === "bayes") list.sort((a, b) => (b.bayes ?? b.avg) - (a.bayes ?? a.avg) || b.tqi - a.tqi);
+    else if (sortBy === "avg") list.sort((a, b) => b.avg - a.avg || b.tqi - a.tqi);
+    else if (sortBy === "visits") list.sort((a, b) => b.visits3yr - a.visits3yr || b.tqi - a.tqi);
+    else if (sortBy === "maxVisit") list.sort((a, b) => b.maxVisit - a.maxVisit || b.tqi - a.tqi);
     else list.sort((a, b) => b.tqi - a.tqi);
 
     $("rankList").innerHTML = list
@@ -707,13 +708,14 @@ ${rawText}`;
                 <a href="${r.url}" target="_blank" rel="noopener">${r.name} ↗</a>
                 <span class="badge">${r.category}</span>
                 ${r.pr ? `<span class="badge ${r.pr === "B-" || r.pr === "C+" ? "p-l1" : ""}">가성비 ${r.pr}</span>` : ""}
+                ${r.regularTag === "핵심단골" ? `<span class="badge gold-badge" title="모임·정기 방문 참고 지표 (TQI v2 점수에는 미합산)">🏠 핵심단골</span>` : r.regularTag === "단골" ? `<span class="badge" title="다회 방문 참고 지표 (TQI v2 점수에는 미합산)">🔁 단골</span>` : ""}
               </div>
-              <div class="rank-sub">${r.region || r.country} · ${r.price || "가격 미기재"} · TQI ${r.tqi} ${r.trend ? `· 추세 ${r.trend > 0 ? "+" : ""}${r.trend}` : ""}</div>
+              <div class="rank-sub">${r.region || r.country} · ${r.price || "가격 미기재"} · TQI v2 <strong>${r.tqi}</strong> · 베이지안 ★${(r.bayes ?? r.avg).toFixed(2)} ${r.trend ? `· 추세 ${r.trend > 0 ? "+" : ""}${r.trend}` : ""}</div>
             </div>
           </div>
           <div class="rank-right">
             <div class="rank-score">★ ${r.avg.toFixed(2)}</div>
-            <div class="rank-visits">3년 ${r.visits3yr}회 (누적 ${r.maxVisit}회)</div>
+            <div class="rank-visits" title="단순 참고용 방문 횟수 (순위 점수 미반영)">참고: 3년 ${r.visits3yr}회 (누적 ${r.maxVisit}회)</div>
           </div>
         </div>`
       )
